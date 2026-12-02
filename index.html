@@ -101,7 +101,7 @@
   .sub-title{font-family:var(--font-mono);font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;color:#fff;background:var(--ink);padding:8px 13px;border-radius:8px;display:inline-flex;align-items:center;gap:8px;margin:16px 0 11px}
   .sub-title.green{background:var(--ink);color:#fff}
   .sub-title.dark{background:var(--ink);color:#fff}
-  .help{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:12px 15px;font-size:14px;color:var(--muted);line-height:1.6}
+  .help{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:12px 15px;font-size:14px;color:var(--muted);line-height:1.6}
   .help.g{border:1px solid var(--ink)}
 
   .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:17px;border-top:1px solid var(--line);box-shadow:var(--shadow)}
@@ -196,7 +196,11 @@
   .guardado.mal{color:#fff;border-color:var(--text);background:var(--text)}
   .modal-head h3{font-family:var(--font-head);font-size:20px;font-weight:700;color:var(--ink)}
   .modal-head p{font-size:13.5px;color:var(--muted);margin-top:3px}
-  .modal-body{padding:20px 24px}
+  /* El pie del modal queda "sticky" al fondo mientras se hace scroll, así que
+     el cuerpo necesita un margen inferior igual o mayor a la altura del pie
+     — si no, el último contenido queda tapado detrás del pie sin poder
+     scrollearlo para verlo (se "corta"). */
+  .modal-body{padding:20px 24px 96px}
   .modal-foot{padding:16px 24px;border-top:1px solid var(--line);display:flex;gap:11px;position:sticky;bottom:0;background:var(--card)}
   .cmdk-card{background:var(--card);border-radius:16px;width:680px;max-width:96vw;max-height:80vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 26px 80px rgba(16,16,18,.4)}
   .cmdk-top{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
@@ -314,7 +318,7 @@
     .modal-head,.modal-body,.modal-foot{padding-left:17px;padding-right:17px}
     .modal-head{padding-top:16px;padding-bottom:13px}
     .modal-head h3{font-size:18px}
-    .modal-body{padding-top:14px;padding-bottom:14px}
+    .modal-body{padding-top:14px;padding-bottom:92px}
     .modal-foot{padding-top:13px;padding-bottom:13px;gap:8px}
     th{padding:9px 8px;font-size:11px}
     td{padding:10px 8px;font-size:14px}
@@ -355,7 +359,7 @@
     .modal-head{padding:22px 18px 14px}
     .modal-head::after{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:38px;height:4px;border-radius:99px;background:var(--line)}
     .modal-head h3{font-size:17px}
-    .modal-body{padding:16px 18px}
+    .modal-body{padding:16px 18px calc(88px + env(safe-area-inset-bottom,0px))}
     .modal-foot{padding:14px 18px calc(14px + env(safe-area-inset-bottom,0px))}
     .collapse>.chead{padding:13px 13px;gap:10px}
     .collapse>.chead .cico{width:25px}
@@ -667,16 +671,18 @@
      un color de la interfaz. */
   .ai-derivar-wa{display:inline-block;margin-top:9px;background:#25D366;color:#fff;font:800 12.5px var(--font);padding:9px 14px;border-radius:9px}
 
-  /* ---- Lector de documentos con IA dentro del formulario ---- */
-  .lector-ia{border:1px solid var(--line);background:var(--panel2);border-radius:13px;padding:14px 15px;margin-bottom:18px}
-  .lector-t{font-weight:800;font-size:15px;color:var(--ink)}
-  .lector-d{font-size:13px;color:var(--muted);margin:5px 0 11px;line-height:1.5}
+  /* ---- Lector de documentos con IA dentro del formulario ----
+     Blanco y negro puro, sin relleno gris: una sola línea de borde la separa
+     del resto del formulario, nada de panel sombreado encima de otro. */
+  .lector-ia{border:1px solid var(--ink);background:var(--card);border-radius:13px;padding:16px;margin-bottom:20px}
+  .lector-t{font-weight:800;font-size:15px;color:var(--ink);display:flex;align-items:center;gap:7px}
+  .lector-d{font-size:13px;color:var(--muted);margin:6px 0 13px;line-height:1.5}
   .lector-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .lector-files{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .lector-files{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
   .lector-chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:5px 6px 5px 11px;font-size:12px;font-weight:600;max-width:100%}
-  .lector-chip button{border:none;background:var(--panel2);color:var(--muted);width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:14px;line-height:1;flex-shrink:0}
+  .lector-chip button{border:1px solid var(--line);background:transparent;color:var(--muted);width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:14px;line-height:1;flex-shrink:0}
   .lector-chip button:hover{background:var(--ink);color:#fff}
-  .lector-res{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:12px 13px}
+  .lector-res{margin-top:13px;background:var(--card);border-top:1px solid var(--line);padding:13px 0 0}
   .lector-resumen{font-size:13px;color:var(--text);line-height:1.55;white-space:pre-wrap}
   .lector-orden{min-height:44px;max-height:120px;resize:none;margin-bottom:10px;font-size:16px}
 
