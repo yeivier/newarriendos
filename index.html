@@ -3604,6 +3604,13 @@ function PropForm({d, set}){
     {k:"gastoComun",label:"Gasto común mensual (CLP)",ph:"48000",t:"number"}
   ];
 
+  // Solo lo imprescindible queda siempre a la vista; el resto (tasación, rol
+  // SII, superficies, dormitorios…) se guarda en una sección plegada: nadie
+  // necesita ver 20 campos para simplemente crear una propiedad.
+  const ESENCIALES=["name","address","comuna","region","type"];
+  const fichaEsencial = ficha.filter(f=>ESENCIALES.includes(f.k));
+  const fichaResto = ficha.filter(f=>!ESENCIALES.includes(f.k));
+
   return (<div>
     <div className="sub-title">① Sociedad propietaria</div>
     <Inp f={{k:"sociedad",label:"¿A qué sociedad pertenece esta propiedad?",type:"select",opts:SOCIEDADES.map(s=>({v:s.id,l:s.name}))}} value={d.sociedad} onChange={ch}/>
@@ -3616,25 +3623,30 @@ function PropForm({d, set}){
       <Inp f={{k:"subtype",label:"Tipo de uso personal",type:"select",opts:["Residencia principal","Vacaciones","Segunda vivienda","Otra"].map(l=>({v:l,l}))}} value={d.subtype} onChange={ch}/>
     </div>}
 
-    <div className={"sub-title"+(d.use==="personal"?" dark":"")}>③ Ficha técnica del inmueble</div>
-    <div className="grid c2" style={{gridTemplateColumns:"1fr 1fr"}}>{ficha.map(f=> f.k==="type"
+    <div className={"sub-title"+(d.use==="personal"?" dark":"")}>③ Datos básicos del inmueble</div>
+    <div className="grid c2" style={{gridTemplateColumns:"1fr 1fr"}}>{fichaEsencial.map(f=> f.k==="type"
       ? <React.Fragment key="type"><Inp f={f} value={d.type} onChange={ch}/>{d.type==="Otro" && <div style={{gridColumn:"1 / -1"}}><Inp f={{k:"typeOtro",label:"Especifica el tipo de propiedad",ph:"Ej: Galpón, sitio eriazo, loft…"}} value={d.typeOtro} onChange={ch}/></div>}</React.Fragment>
       : <Inp key={f.k} f={f} value={d[f.k]} onChange={ch}/>
     )}</div>
 
+    <Collapsible icon="regla" title="Más detalles técnicos" subtitle="Superficies, dormitorios, tasación, rol SII… (opcional por ahora)" defaultOpen={false}>
+      <div className="grid c2" style={{gridTemplateColumns:"1fr 1fr"}}>{fichaResto.map(f=><Inp key={f.k} f={f} value={d[f.k]} onChange={ch}/>)}</div>
+    </Collapsible>
+
     {/* Certificado de avalúo fiscal: el documento del SII que acredita el
         avalúo y el rol. Se guarda con su fecha y su archivo. */}
-    <div className="sub-title" style={{display:"flex",alignItems:"center",gap:7}}><Ic n="recibo" w={17}/> Certificado de avalúo fiscal</div>
-    <div className="help" style={{marginBottom:10}}>Documento del <b>SII</b> que acredita el avalúo y el rol. Se pide gratis con el rol{d.rolSII?<> (<b>{d.rolSII}</b>)</>:null}.</div>
-    <div className="grid c2" style={{gridTemplateColumns:"1fr 1fr"}}>
-      <Inp f={{k:"certAvaluoFecha",label:"Fecha de emisión del certificado",t:"date"}} value={d.certAvaluoFecha} onChange={ch}/>
-      <Inp f={{k:"certAvaluoFolio",label:"Folio o número (si lo trae)",ph:"Ej: 123456789"}} value={d.certAvaluoFolio} onChange={ch}/>
-    </div>
-    <AdjuntosEditor items={d.certAvaluoDocs||[]} onChange={l=>ch("certAvaluoDocs",l)}/>
-    <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:8}}>
-      <a className="btn btn-out btn-sm" href="https://www.sii.cl/servicios_online/1048-.html" target="_blank" rel="noopener">Obtener el certificado en el SII →</a>
-      <a className="btn btn-ghost btn-sm" href="https://www.sii.cl/servicios_online/1048-4544.html" target="_blank" rel="noopener">Mis bienes raíces (SII)</a>
-    </div>
+    <Collapsible icon="recibo" title="Certificado de avalúo fiscal" subtitle="Documento del SII con el avalúo y el rol" defaultOpen={false}>
+      <div className="help" style={{marginBottom:10}}>Documento del <b>SII</b> que acredita el avalúo y el rol. Se pide gratis con el rol{d.rolSII?<> (<b>{d.rolSII}</b>)</>:null}.</div>
+      <div className="grid c2" style={{gridTemplateColumns:"1fr 1fr"}}>
+        <Inp f={{k:"certAvaluoFecha",label:"Fecha de emisión del certificado",t:"date"}} value={d.certAvaluoFecha} onChange={ch}/>
+        <Inp f={{k:"certAvaluoFolio",label:"Folio o número (si lo trae)",ph:"Ej: 123456789"}} value={d.certAvaluoFolio} onChange={ch}/>
+      </div>
+      <AdjuntosEditor items={d.certAvaluoDocs||[]} onChange={l=>ch("certAvaluoDocs",l)}/>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:8}}>
+        <a className="btn btn-out btn-sm" href="https://www.sii.cl/servicios_online/1048-.html" target="_blank" rel="noopener">Obtener el certificado en el SII →</a>
+        <a className="btn btn-ghost btn-sm" href="https://www.sii.cl/servicios_online/1048-4544.html" target="_blank" rel="noopener">Mis bienes raíces (SII)</a>
+      </div>
+    </Collapsible>
 
     {d.use==="arriendo" && <>
       <div className="sub-title green">④ ¿Está arrendada actualmente?</div>
@@ -3646,39 +3658,43 @@ function PropForm({d, set}){
         <div className="help" style={{marginBottom:12}}>Quedará <b>disponible</b> y registro la <b>laguna de arriendo</b> desde esta fecha.
           <div className="field" style={{marginTop:10,maxWidth:300}}><label className="label">Sin arrendar desde</label><input className="input" type="date" value={d.vacDesde||""} onChange={e=>ch("vacDesde",e.target.value)}/></div>
         </div>
-      ) : (<>
-        <div className="sub-title green">⑤ Datos del arrendatario</div>
-        <div className="grid c2" style={{gridTemplateColumns:"1fr 1fr"}}>{tenant.map(f=><Inp key={f.k} f={f} value={d[f.k]} onChange={ch}/>)}</div>
-        <div className="sub-title green">⑥ Condiciones del arriendo</div>
-        <div className="help" style={{marginBottom:12}}>Se guarda <b>en UF</b> y se reajusta solo. Hoy 1 UF = {CLP(window.__UF__||38500)} → ≈ <b>{CLP(num(d.rentUF)*(window.__UF__||38500))}/mes</b>.</div>
-        <div className="grid c2" style={{gridTemplateColumns:"1fr 1fr"}}>{rentF.map(f=><Inp key={f.k} f={f} value={d[f.k]} onChange={ch}/>)}</div>
-        <div className="sub-title green">Garantía</div>
-        <div className="grid c2" style={{gridTemplateColumns:"1fr 1fr"}}>
-          <Inp f={{k:"monto",label:"Monto garantía (CLP)",ph:"650000",t:"number"}} value={d.garantia.monto} onChange={chG}/>
-          <Inp f={{k:"fechaRecibida",label:"Fecha en que se recibió",ph:"2025-01-05"}} value={d.garantia.fechaRecibida} onChange={chG}/>
-          <Inp f={{k:"estado",label:"Estado de la garantía",type:"select",opts:["retenida","devuelta","descontada","no aplica"].map(l=>({v:l,l}))}} value={d.garantia.estado} onChange={chG}/>
-          <Inp f={{k:"notas",label:"Notas de la garantía",ph:"Ej: equivale a 1 mes"}} value={d.garantia.notas} onChange={chG}/>
-        </div>
-      </>)}
+      ) : (
+        <Collapsible icon="persona" title="Arrendatario y condiciones del arriendo" subtitle="Quién arrienda, cuánto y cómo se reajusta" defaultOpen={true}>
+          <div className="sub-title green" style={{marginTop:0}}>Datos del arrendatario</div>
+          <div className="grid c2" style={{gridTemplateColumns:"1fr 1fr"}}>{tenant.map(f=><Inp key={f.k} f={f} value={d[f.k]} onChange={ch}/>)}</div>
+          <div className="sub-title green">Condiciones del arriendo</div>
+          <div className="help" style={{marginBottom:12}}>Se guarda <b>en UF</b> y se reajusta solo. Hoy 1 UF = {CLP(window.__UF__||38500)} → ≈ <b>{CLP(num(d.rentUF)*(window.__UF__||38500))}/mes</b>.</div>
+          <div className="grid c2" style={{gridTemplateColumns:"1fr 1fr"}}>{rentF.map(f=><Inp key={f.k} f={f} value={d[f.k]} onChange={ch}/>)}</div>
+          <div className="sub-title green">Garantía</div>
+          <div className="grid c2" style={{gridTemplateColumns:"1fr 1fr"}}>
+            <Inp f={{k:"monto",label:"Monto garantía (CLP)",ph:"650000",t:"number"}} value={d.garantia.monto} onChange={chG}/>
+            <Inp f={{k:"fechaRecibida",label:"Fecha en que se recibió",ph:"2025-01-05"}} value={d.garantia.fechaRecibida} onChange={chG}/>
+            <Inp f={{k:"estado",label:"Estado de la garantía",type:"select",opts:["retenida","devuelta","descontada","no aplica"].map(l=>({v:l,l}))}} value={d.garantia.estado} onChange={chG}/>
+            <Inp f={{k:"notas",label:"Notas de la garantía",ph:"Ej: equivale a 1 mes"}} value={d.garantia.notas} onChange={chG}/>
+          </div>
+        </Collapsible>
+      )}
     </>}
 
-    <div className="sub-title">⑦ Crédito hipotecario (dividendo)</div>
-    <label className="check" style={{marginBottom:10}}>
-      <input type="checkbox" checked={d.hasMortgage} onChange={e=>ch("hasMortgage", e.target.checked)} />
-      Esta propiedad tiene crédito hipotecario (dividendo mensual)
-    </label>
-    {d.hasMortgage && <>
-      <div className="help" style={{marginBottom:12}}>El dividendo se guarda <b>en UF</b>, así se reajusta solo según el valor diario de la UF. Hoy: <b>1 UF = {CLP(window.__UF__||38500)}</b> → dividendo ≈ <b>{CLP((num(d.dividendoUF))*(window.__UF__||38500))}/mes</b>.</div>
-      <div className="grid c2" style={{gridTemplateColumns:"1fr 1fr"}}>{mortF.map(f=><Inp key={f.k} f={f} value={d[f.k]} onChange={ch}/>)}</div>
-    </>}
+    <Collapsible icon="banco" title="Crédito hipotecario (dividendo)" defaultOpen={false}>
+      <label className="check" style={{marginBottom:10}}>
+        <input type="checkbox" checked={d.hasMortgage} onChange={e=>ch("hasMortgage", e.target.checked)} />
+        Esta propiedad tiene crédito hipotecario (dividendo mensual)
+      </label>
+      {d.hasMortgage && <>
+        <div className="help" style={{marginBottom:12}}>El dividendo se guarda <b>en UF</b>, así se reajusta solo según el valor diario de la UF. Hoy: <b>1 UF = {CLP(window.__UF__||38500)}</b> → dividendo ≈ <b>{CLP((num(d.dividendoUF))*(window.__UF__||38500))}/mes</b>.</div>
+        <div className="grid c2" style={{gridTemplateColumns:"1fr 1fr"}}>{mortF.map(f=><Inp key={f.k} f={f} value={d[f.k]} onChange={ch}/>)}</div>
+      </>}
+    </Collapsible>
 
-    <div className="sub-title">⑧ Gastos del inmueble</div>
-    <div className="help" style={{marginBottom:12}}>Las <b>contribuciones de bienes raíces</b> se pagan al año (normalmente en 4 cuotas: abril, junio, septiembre y noviembre). Con esto la plataforma calcula si la propiedad <b>genera utilidad o no</b>. El <b>seguro</b> se guarda en UF: hoy {UFf(d.seguroUF)} ≈ <b>{CLP(num(d.seguroUF)*(window.__UF__||38500))}/año</b>.</div>
-    <div className="grid c2" style={{gridTemplateColumns:"1fr 1fr"}}>{gastosF.map(f=><Inp key={f.k} f={f} value={d[f.k]} onChange={ch}/>)}</div>
-    <label className="check" style={{marginTop:10}}>
-      <input type="checkbox" checked={d.gastosComunesOwner} onChange={e=>ch("gastosComunesOwner", e.target.checked)} />
-      El gasto común lo pago yo (descontar de la utilidad). Si lo paga el arrendatario, déjalo sin marcar.
-    </label>
+    <Collapsible icon="recibo" title="Gastos del inmueble" subtitle="Contribuciones, seguro y gasto común" defaultOpen={false}>
+      <div className="help" style={{marginBottom:12}}>Las <b>contribuciones de bienes raíces</b> se pagan al año (normalmente en 4 cuotas: abril, junio, septiembre y noviembre). Con esto la plataforma calcula si la propiedad <b>genera utilidad o no</b>. El <b>seguro</b> se guarda en UF: hoy {UFf(d.seguroUF)} ≈ <b>{CLP(num(d.seguroUF)*(window.__UF__||38500))}/año</b>.</div>
+      <div className="grid c2" style={{gridTemplateColumns:"1fr 1fr"}}>{gastosF.map(f=><Inp key={f.k} f={f} value={d[f.k]} onChange={ch}/>)}</div>
+      <label className="check" style={{marginTop:10}}>
+        <input type="checkbox" checked={d.gastosComunesOwner} onChange={e=>ch("gastosComunesOwner", e.target.checked)} />
+        El gasto común lo pago yo (descontar de la utilidad). Si lo paga el arrendatario, déjalo sin marcar.
+      </label>
+    </Collapsible>
 
     <MediaSection d={d} set={set}/>
   </div>);
@@ -4468,8 +4484,9 @@ function MoverFicha({ titulo, items, idSel, onOrden, onCerrar, onReiniciar }){
 }
 
 function Collapsible({ title, icon, subtitle, children, defaultOpen, flush, accent, clase }){
-  // Todas las secciones parten cerradas: el usuario las despliega una a una.
-  const [open,setOpen]=React.useState(false);
+  // Las secciones marcadas defaultOpen parten abiertas (lo esencial se ve de
+  // entrada); el resto parte cerrada y se despliega una a una al tocarla.
+  const [open,setOpen]=React.useState(!!defaultOpen);
   const style = accent ? {borderLeft:"5px solid "+accent} : undefined;
   return (<div className={"collapse"+(open?" open":"")+(flush?" flush":"")+(clase?" "+clase:"")} style={style}>
     <button type="button" className="chead" onClick={()=>setOpen(o=>!o)} aria-expanded={open}>
